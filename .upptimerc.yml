@@ -6,10 +6,10 @@ sites:
     url: https://evrydayimflxinit.duckdns.org/
   - name: Bannaner API
     url: https://evrydayimflxinit.duckdns.org/.well-known/fluxer
-  - name: LiveKit TCP Fallback
-     check: "tcp-ping"
-     url: evrydayimflxinit.duckdns.org
-     port: 7881
+- name: LiveKit TCP Fallback
+    check: "tcp-ping"
+    url: evrydayimflxinit.duckdns.org
+    port: 7881
 
 status-website:
   baseUrl: /bannaner-status-page
