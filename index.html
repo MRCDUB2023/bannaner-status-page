@@ -5,279 +5,379 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bannaner Status</title>
   <script>
-    // apply saved theme before paint so light mode doesn't flash dark
-    if (localStorage.getItem("theme") === "light") {
-      document.documentElement.dataset.theme = "light";
-    }
+    try {
+      if (localStorage.getItem("theme") === "light") {
+        document.documentElement.dataset.theme = "light";
+      }
+    } catch {}
   </script>
   <style>
     :root {
-      --bg: #0e1116;
-      --card: #161b22;
-      --card-hover: #1f252e;
-      --line: #2d333b;
-      --text: #e6edf3;
-      --dim: #8b949e;
-      --green: #22c55e;
-      --yellow: #f59e0b;
-      --red: #ef4444;
+      --bg: #111110;
+      --panel: #191917;
+      --line: #2e2d29;
+      --line-strong: #46443d;
+      --text: #eae7df;
+      --muted: #9b968a;
+      --up: #52b76e;
+      --slow: #dda038;
+      --down: #e05d54;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     [data-theme="light"] {
-      --bg: #f6f8fa;
-      --card: #ffffff;
-      --card-hover: #f0f2f5;
-      --line: #d0d7de;
-      --text: #1f2328;
-      --dim: #59636e;
-      --green: #16a34a;
-      --yellow: #d97706;
-      --red: #dc2626;
+      --bg: #f5f3ee;
+      --panel: #eae6dc;
+      --line: #d5cfc2;
+      --line-strong: #b6afa0;
+      --text: #1c1b18;
+      --muted: #5e594f;
+      --up: #1f7a3d;
+      --slow: #9e6507;
+      --down: #b52b23;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
     }
 
-    .wrap {
-      max-width: 740px;
+    .page {
+      max-width: 720px;
       margin: 0 auto;
-      padding: 28px 16px 44px;
+      padding: 28px 18px 56px;
     }
 
+    /* header */
     header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--text);
+      margin-bottom: 24px;
     }
 
-    .brand {
+    .title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title span {
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    nav {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
+      font-size: 0.875rem;
     }
 
-    .dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--dim);
-      flex-shrink: 0;
-    }
-
-    .dot.ok { background: var(--green); }
-    .dot.warn { background: var(--yellow); }
-    .dot.down { background: var(--red); }
-
-    h1 {
-      margin: 0;
-      font-size: 1.3rem;
-    }
-
-    .controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
+    nav a,
+    nav button {
+      background: none;
+      border: none;
+      padding: 0;
       font: inherit;
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text);
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 6px 12px;
-      text-decoration: none;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--line-strong);
       cursor: pointer;
     }
 
-    .btn:hover { background: var(--card-hover); }
-    .btn:disabled { opacity: 0.6; cursor: wait; }
-
-    .banner {
-      padding: 16px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      margin-bottom: 22px;
+    nav a:hover,
+    nav button:hover {
+      color: var(--text);
+      text-decoration-color: var(--text);
     }
 
-    .banner.ok {
-      border-color: color-mix(in srgb, var(--green) 40%, transparent);
-      background: color-mix(in srgb, var(--green) 12%, transparent);
+    nav button:disabled {
+      opacity: 0.5;
+      cursor: wait;
     }
 
-    .banner.warn {
-      border-color: color-mix(in srgb, var(--yellow) 40%, transparent);
-      background: color-mix(in srgb, var(--yellow) 12%, transparent);
+    #theme-btn {
+      border: 1px solid var(--line-strong);
+      padding: 3px 9px;
+      border-radius: 3px;
+      text-decoration: none;
+      color: var(--text);
     }
 
-    .banner.down {
-      border-color: color-mix(in srgb, var(--red) 40%, transparent);
-      background: color-mix(in srgb, var(--red) 12%, transparent);
+    #theme-btn:hover {
+      background: var(--panel);
     }
 
-    .banner h2 {
+    /* main status strip */
+    .summary {
+      background: var(--panel);
+      border-left: 4px solid var(--line-strong);
+      padding: 15px 18px;
+      margin-bottom: 30px;
+    }
+
+    .summary.up { border-left-color: var(--up); }
+    .summary.slow { border-left-color: var(--slow); }
+    .summary.down { border-left-color: var(--down); }
+
+    .summary h2 {
       margin: 0 0 2px;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
+      font-weight: 700;
     }
 
-    .banner p {
+    .summary p {
       margin: 0;
-      font-size: 0.84rem;
-      color: var(--dim);
+      font-size: 0.83rem;
+      font-family: var(--mono);
+      color: var(--muted);
     }
 
-    h3 {
-      margin: 0 0 8px 2px;
+    /* section headers */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .sec-head h3 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
       font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--dim);
+      font-family: var(--mono);
+      color: var(--muted);
     }
 
-    .box {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 22px;
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    .service, .notice {
-      padding: 16px 18px;
+    .sq {
+      width: 8px;
+      height: 8px;
+      display: inline-block;
+      flex-shrink: 0;
+      background: var(--muted);
+    }
+
+    .sq.up { background: var(--up); }
+    .sq.slow { background: var(--slow); }
+    .sq.down { background: var(--down); }
+
+    /* service rows */
+    .services {
+      margin-bottom: 32px;
+    }
+
+    .svc {
+      padding: 18px 0 16px;
       border-bottom: 1px solid var(--line);
     }
 
-    .service:last-child, .notice:last-child { border-bottom: none; }
-
-    .row {
+    .svc-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
     }
 
-    .service-name { font-weight: 600; }
-
-    .tag {
-      font-size: 0.78rem;
+    .svc-name {
+      font-size: 1.02rem;
       font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 20px;
-      border: 1px solid transparent;
     }
 
-    .tag.ok {
-      color: var(--green);
-      border-color: color-mix(in srgb, var(--green) 35%, transparent);
-      background: color-mix(in srgb, var(--green) 12%, transparent);
+    .svc-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
     }
 
-    .tag.warn {
-      color: var(--yellow);
-      border-color: color-mix(in srgb, var(--yellow) 35%, transparent);
-      background: color-mix(in srgb, var(--yellow) 12%, transparent);
-    }
-
-    .tag.down {
-      color: var(--red);
-      border-color: color-mix(in srgb, var(--red) 35%, transparent);
-      background: color-mix(in srgb, var(--red) 12%, transparent);
-    }
+    .svc-state.up { color: var(--up); }
+    .svc-state.slow { color: var(--slow); }
+    .svc-state.down { color: var(--down); }
 
     .bars {
       display: grid;
       grid-template-columns: repeat(30, 1fr);
-      gap: 3px;
-      margin: 10px 0 7px;
+      gap: 2px;
+      margin-bottom: 7px;
     }
 
     .bar {
-      height: 22px;
-      border-radius: 3px;
-      background: var(--green);
+      height: 20px;
+      border-radius: 1px;
+      background: var(--up);
     }
 
-    .bar.warn { background: var(--yellow); }
-    .bar.down { background: var(--red); }
+    .bar.slow { background: var(--slow); }
+    .bar.down { background: var(--down); }
 
-    .meta {
-      font-size: 0.79rem;
-      color: var(--dim);
+    .bar:hover {
+      outline: 1px solid var(--text);
+      outline-offset: -1px;
     }
 
-    .notice-link {
-      font-weight: 600;
+    .svc-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    /* notices */
+    .notices {
+      margin-bottom: 34px;
+    }
+
+    .notice {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .notice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .notice a {
       color: var(--text);
+      font-weight: 600;
       text-decoration: none;
     }
 
-    .notice-link:hover { text-decoration: underline; }
-
-    .empty {
-      padding: 20px;
-      text-align: center;
-      color: var(--dim);
-      font-size: 0.9rem;
+    .notice a:hover {
+      text-decoration: underline;
     }
 
+    .notice-tag {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .notice-tag.down { color: var(--down); }
+    .notice-tag.slow { color: var(--slow); }
+
+    .notice-date,
+    .empty {
+      margin: 4px 0 0;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .empty {
+      padding: 16px 0;
+      margin: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* footer */
     footer {
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
       font-size: 0.8rem;
-      color: var(--dim);
-      padding-top: 6px;
+      font-family: var(--mono);
+      color: var(--muted);
     }
 
-    footer a { color: var(--dim); text-decoration: none; }
-    footer a:hover { color: var(--text); text-decoration: underline; }
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 520px) {
+      .page { padding: 20px 14px 44px; }
+      .bars { gap: 1px; }
+      .bar { height: 18px; }
+      nav { gap: 11px; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="page">
     <header>
-      <div class="brand">
-        <span id="dot" class="dot"></span>
-        <h1>Bannaner Status</h1>
-      </div>
-      <div class="controls">
-        <a class="btn" href="https://evrydayimflxinit.duckdns.org/" target="_blank" rel="noopener">Open Bannaner</a>
-        <button class="btn" id="refresh-btn" type="button">Refresh</button>
-        <button class="btn" id="theme-btn" type="button"></button>
-      </div>
+      <h1 class="title">Bannaner <span>/ status</span></h1>
+      <nav>
+        <a href="https://evrydayimflxinit.duckdns.org/" target="_blank" rel="noopener">Open site</a>
+        <button id="refresh-btn" type="button">Refresh</button>
+        <button id="theme-btn" type="button">Light mode</button>
+      </nav>
     </header>
 
-    <div id="banner" class="banner">
-      <h2 id="banner-title">Checking services...</h2>
-      <p id="banner-sub">Loading latest status</p>
-    </div>
+    <section id="summary" class="summary">
+      <h2 id="summary-title">Checking status...</h2>
+      <p id="summary-sub">reading latest check data</p>
+    </section>
 
-    <div id="notices-wrap" hidden>
-      <h3>Notices</h3>
-      <div id="notices" class="box"></div>
+    <div class="sec-head">
+      <h3>Services</h3>
+      <div class="legend">
+        <span><i class="sq up"></i>up</span>
+        <span><i class="sq slow"></i>slow</span>
+        <span><i class="sq down"></i>down</span>
+      </div>
     </div>
+    <section id="services" class="services">
+      <p class="empty">Loading services...</p>
+    </section>
 
-    <h3>Services</h3>
-    <div id="services" class="box">
-      <div class="empty">Loading services...</div>
+    <div class="sec-head">
+      <h3>Notices &amp; outages</h3>
     </div>
+    <section id="notices" class="notices">
+      <p class="empty">No open notices.</p>
+    </section>
 
     <footer>
-      <span>Bannaner Staff</span>
-      <a href="https://github.com/MRCDUB2023/bannaner-status-page" target="_blank" rel="noopener">Status Repo</a>
+      <span>Run by Bannaner Staff</span>
+      <a href="https://github.com/MRCDUB2023/bannaner-status-page/issues" target="_blank" rel="noopener">History / report issue</a>
     </footer>
   </div>
 
@@ -287,146 +387,156 @@
     const SUMMARY_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/master/history/summary.json`;
     const ISSUES_URL = `https://api.github.com/repos/${OWNER}/${REPO}/issues?state=open&per_page=10`;
 
-    const $ = (id) => document.getElementById(id);
-    const root = document.documentElement;
-    const themeBtn = $("theme-btn");
+    const el = (id) => document.getElementById(id);
+    const html = document.documentElement;
+    const themeBtn = el("theme-btn");
 
-    function updateThemeLabel() {
-      themeBtn.textContent = root.dataset.theme === "light" ? "Dark mode" : "Light mode";
+    function syncThemeBtn() {
+      themeBtn.textContent = html.dataset.theme === "light" ? "Dark mode" : "Light mode";
     }
 
     themeBtn.onclick = () => {
-      const next = root.dataset.theme === "light" ? "dark" : "light";
-      root.dataset.theme = next;
-      localStorage.setItem("theme", next);
-      updateThemeLabel();
+      const next = html.dataset.theme === "light" ? "dark" : "light";
+      html.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch {}
+      syncThemeBtn();
     };
-    updateThemeLabel();
+    syncThemeBtn();
 
-    function setBanner(state, title, sub) {
-      $("banner").className = state ? `banner ${state}` : "banner";
-      $("dot").className = state ? `dot ${state}` : "dot";
-      $("banner-title").textContent = title;
-      $("banner-sub").textContent = sub;
+    function setSummary(state, title, sub) {
+      el("summary").className = state ? `summary ${state}` : "summary";
+      el("summary-title").textContent = title;
+      el("summary-sub").textContent = sub;
     }
 
-    function buildBars(downMap = {}) {
+    function makeBars(downMap) {
+      const map = downMap && typeof downMap === "object" ? downMap : {};
       const grid = document.createElement("div");
       grid.className = "bars";
       const now = new Date();
 
-      // upptime keys dailyMinutesDown by UTC YYYY-MM-DD
       for (let i = 29; i >= 0; i--) {
         const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i));
-        const key = d.toISOString().slice(0, 10);
-        const mins = Number(downMap[key] || 0);
+        const day = d.toISOString().slice(0, 10);
+        const mins = Number(map[day] || 0);
 
         const bar = document.createElement("div");
         bar.className = "bar";
         if (mins >= 30) bar.classList.add("down");
-        else if (mins > 0) bar.classList.add("warn");
-
-        bar.title = mins > 0 ? `${key}: ${mins} min down` : `${key}: no downtime`;
+        else if (mins > 0) bar.classList.add("slow");
+        bar.title = mins > 0 ? `${day} — ${mins} min down` : `${day} — no downtime logged`;
         grid.appendChild(bar);
       }
 
       return grid;
     }
 
-    function drawServices(sites) {
-      const box = $("services");
-      box.textContent = "";
+    function renderServices(sites) {
+      const list = el("services");
+      list.textContent = "";
 
       if (!Array.isArray(sites) || !sites.length) {
-        const msg = document.createElement("div");
+        const msg = document.createElement("p");
         msg.className = "empty";
-        msg.textContent = "No check data yet. Run Uptime CI in GitHub Actions first.";
-        box.appendChild(msg);
-        setBanner("", "Waiting for data", "No checks recorded yet");
+        msg.textContent = "No check data yet. Run Uptime CI in GitHub Actions once.";
+        list.appendChild(msg);
+        setSummary("", "Waiting for first check", "no records in history/summary.json");
         return;
       }
 
-      let down = 0;
-      let warn = 0;
+      let downCount = 0;
+      let slowCount = 0;
 
       for (const site of sites) {
         const raw = String(site.status || "").toLowerCase();
-        const cls = raw === "up" ? "ok" : raw === "degraded" ? "warn" : "down";
-        const label = cls === "ok" ? "Operational" : cls === "warn" ? "Degraded" : "Down";
+        const state = raw === "up" ? "up" : raw === "degraded" ? "slow" : "down";
+        const word = state === "up" ? "Up" : state === "slow" ? "Slow" : "Down";
 
-        if (cls === "down") down++;
-        if (cls === "warn") warn++;
+        if (state === "down") downCount++;
+        if (state === "slow") slowCount++;
 
         const row = document.createElement("div");
-        row.className = "service";
+        row.className = "svc";
 
         const top = document.createElement("div");
-        top.className = "row";
+        top.className = "svc-top";
 
         const name = document.createElement("span");
-        name.className = "service-name";
+        name.className = "svc-name";
         name.textContent = site.name || "Service";
 
-        const tag = document.createElement("span");
-        tag.className = `tag ${cls}`;
-        tag.textContent = label;
+        const status = document.createElement("span");
+        status.className = `svc-state ${state}`;
+        const sq = document.createElement("i");
+        sq.className = `sq ${state}`;
+        status.append(sq, word);
 
-        top.append(name, tag);
+        top.append(name, status);
 
         const foot = document.createElement("div");
-        foot.className = "row meta";
+        foot.className = "svc-foot";
 
-        const range = document.createElement("span");
-        range.textContent = "30d ago → Today";
+        const left = document.createElement("span");
+        left.textContent = "30 days ago";
 
-        const stats = [];
-        const up = site.uptimeMonth || site.uptime || site.uptimeDay;
-        if (up) stats.push(String(up).endsWith("%") ? `${up} uptime` : `${up}% uptime`);
-
-        const ms = String(site.timeDay ?? site.time ?? "").trim();
-        if (ms && Number.parseFloat(ms) > 0) {
-          stats.push(/ms$/i.test(ms) ? ms : `${ms}ms`);
+        const parts = [];
+        const uptime = site.uptimeMonth || site.uptime || site.uptimeDay;
+        if (uptime) {
+          parts.push(String(uptime).endsWith("%") ? `${uptime} up` : `${uptime}% up`);
         }
 
-        const right = document.createElement("span");
-        right.textContent = stats.join(" · ");
+        const rawMs = String(site.timeDay ?? site.time ?? "").trim();
+        const numMs = Number.parseFloat(rawMs);
+        if (Number.isFinite(numMs) && numMs > 0) {
+          parts.push(/ms$/i.test(rawMs) ? rawMs : `${rawMs}ms`);
+        }
 
-        foot.append(range, right);
-        row.append(top, buildBars(site.dailyMinutesDown), foot);
-        box.appendChild(row);
+        const mid = document.createElement("span");
+        mid.textContent = parts.join("  |  ");
+
+        const right = document.createElement("span");
+        right.textContent = "today";
+
+        foot.append(left, mid, right);
+        row.append(top, makeBars(site.dailyMinutesDown), foot);
+        list.appendChild(row);
       }
 
-      const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-      const sub = `Updated ${time} · auto-refreshes every 60s`;
+      const when = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      const sub = `updated ${when} · auto-checks every 60s`;
 
-      if (down === sites.length) setBanner("down", "Major outage", `${down}/${sites.length} down · ${sub}`);
-      else if (down > 0) setBanner("down", "Partial outage", `${down} service${down > 1 ? "s" : ""} down · ${sub}`);
-      else if (warn > 0) setBanner("warn", "Degraded performance", `${warn} service${warn > 1 ? "s" : ""} degraded · ${sub}`);
-      else setBanner("ok", "All systems operational", sub);
+      if (downCount === sites.length) {
+        setSummary("down", "Everything is offline", `${downCount}/${sites.length} down · ${sub}`);
+      } else if (downCount > 0) {
+        setSummary("down", `${downCount} of ${sites.length} services down`, sub);
+      } else if (slowCount > 0) {
+        setSummary("slow", "Some services are slow", sub);
+      } else {
+        setSummary("up", "Everything is online", sub);
+      }
     }
 
-    function drawNotices(items) {
-      const wrap = $("notices-wrap");
-      const box = $("notices");
+    function renderNotices(items) {
+      const box = el("notices");
       box.textContent = "";
 
-      // skip PRs since GitHub's issues endpoint returns both
       const issues = Array.isArray(items) ? items.filter((i) => !i.pull_request) : [];
       if (!issues.length) {
-        wrap.hidden = true;
+        const msg = document.createElement("p");
+        msg.className = "empty";
+        msg.textContent = "No open notices.";
+        box.appendChild(msg);
         return;
       }
 
-      wrap.hidden = false;
       for (const issue of issues) {
-        const card = document.createElement("div");
-        card.className = "notice";
+        const item = document.createElement("div");
+        item.className = "notice";
 
         const top = document.createElement("div");
-        top.className = "row";
+        top.className = "notice-top";
 
         const link = document.createElement("a");
-        link.className = "notice-link";
         link.textContent = issue.title || "Notice";
         if (issue.html_url?.startsWith("https://")) {
           link.href = issue.html_url;
@@ -438,53 +548,54 @@
           String(l.name || "").toLowerCase().includes("maintenance")
         );
         const tag = document.createElement("span");
-        tag.className = isMaint ? "tag warn" : "tag down";
-        tag.textContent = isMaint ? "Maintenance" : "Incident";
+        tag.className = isMaint ? "notice-tag slow" : "notice-tag down";
+        tag.textContent = isMaint ? "[maintenance]" : "[outage]";
 
         top.append(link, tag);
-        card.appendChild(top);
+        item.appendChild(top);
 
         if (issue.created_at) {
-          const date = document.createElement("div");
-          date.className = "meta";
-          date.textContent = `Posted ${new Date(issue.created_at).toLocaleString()}`;
-          card.appendChild(date);
+          const dt = document.createElement("p");
+          dt.className = "notice-date";
+          dt.textContent = `posted ${new Date(issue.created_at).toLocaleString()}`;
+          item.appendChild(dt);
         }
 
-        box.appendChild(card);
+        box.appendChild(item);
       }
     }
 
-    async function refresh() {
-      const btn = $("refresh-btn");
+    async function load() {
+      const btn = el("refresh-btn");
       btn.disabled = true;
       btn.textContent = "Checking...";
 
       try {
         const res = await fetch(`${SUMMARY_URL}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(res.status);
-        drawServices(await res.json());
+        renderServices(await res.json());
       } catch {
-        $("services").textContent = "";
-        const msg = document.createElement("div");
+        const list = el("services");
+        list.textContent = "";
+        const msg = document.createElement("p");
         msg.className = "empty";
         msg.textContent = "Couldn't load summary.json yet. Run Uptime CI once, then hit Refresh.";
-        $("services").appendChild(msg);
-        setBanner("", "Waiting for data", "history/summary.json isn't ready yet");
+        list.appendChild(msg);
+        setSummary("", "Waiting for data", "history/summary.json not found yet");
       }
 
       try {
         const res = await fetch(ISSUES_URL);
-        if (res.ok) drawNotices(await res.json());
+        if (res.ok) renderNotices(await res.json());
       } catch {}
 
       btn.disabled = false;
       btn.textContent = "Refresh";
     }
 
-    $("refresh-btn").onclick = refresh;
-    refresh();
-    setInterval(refresh, 60000);
+    el("refresh-btn").onclick = load;
+    load();
+    setInterval(load, 60000);
   </script>
 </body>
 </html>
