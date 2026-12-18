@@ -8,10 +8,3 @@ sites:
 status-website:
   baseUrl: /bannaner-status-page
   name: Bannaner Status
-  introTitle: "**Bannaner** Service Status"
-  introMessage: Live uptime and incident history by Bannaner Staff.
-  navbar:
-    - title: Status
-      href: /
-    - title: Open Bannaner
-      href: https://evrydayimflxinit.duckdns.org/
