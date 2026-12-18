@@ -386,6 +386,11 @@
     const REPO = "bannaner-status-page";
     const SUMMARY_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/master/history/summary.json`;
     const ISSUES_URL = `https://api.github.com/repos/${OWNER}/${REPO}/issues?state=open&per_page=10`;
+    const REFRESH_MS = 300000; // 5 minutes
+    const NOTICES_CACHE_KEY = "bannaner_notices_cache_v1";
+
+    let isLoading = false;
+    let lastLoadAt = 0;
 
     const el = (id) => document.getElementById(id);
     const html = document.documentElement;
@@ -409,7 +414,7 @@
       el("summary-sub").textContent = sub;
     }
 
-    function makeBars(downMap) {
+    function makeBars(downMap, currentState) {
       const map = downMap && typeof downMap === "object" ? downMap : {};
       const grid = document.createElement("div");
       grid.className = "bars";
@@ -422,9 +427,11 @@
 
         const bar = document.createElement("div");
         bar.className = "bar";
-        if (mins >= 30) bar.classList.add("down");
-        else if (mins > 0) bar.classList.add("slow");
-        bar.title = mins > 0 ? `${day} — ${mins} min down` : `${day} — no downtime logged`;
+        if (mins >= 30 || (i === 0 && currentState === "down")) bar.classList.add("down");
+        else if (mins > 0 || (i === 0 && currentState === "slow")) bar.classList.add("slow");
+        bar.title = mins > 0
+          ? `${day} — ${mins} min down`
+          : (i === 0 && currentState !== "up" ? `${day} — currently ${currentState}` : `${day} — no downtime logged`);
         grid.appendChild(bar);
       }
 
@@ -498,12 +505,12 @@
         right.textContent = "today";
 
         foot.append(left, mid, right);
-        row.append(top, makeBars(site.dailyMinutesDown), foot);
+        row.append(top, makeBars(site.dailyMinutesDown, state), foot);
         list.appendChild(row);
       }
 
       const when = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-      const sub = `updated ${when} · auto-checks every 60s`;
+      const sub = `updated ${when} · auto-checks every 5m`;
 
       if (downCount === sites.length) {
         setSummary("down", "Everything is offline", `${downCount}/${sites.length} down · ${sub}`);
@@ -565,37 +572,98 @@
       }
     }
 
+    async function fetchNoticesCached(url) {
+      let cached = null;
+      try {
+        cached = JSON.parse(localStorage.getItem(NOTICES_CACHE_KEY) || "null");
+      } catch {}
+
+      const now = Date.now();
+      const cachedData = cached && Array.isArray(cached.data) ? cached.data : null;
+
+      if (cached && cachedData && now - cached.ts < REFRESH_MS) {
+        return { data: cachedData, rateLimited: false };
+      }
+      if (cached && cached.retryAfter && now < cached.retryAfter) {
+        return { data: cachedData, rateLimited: true };
+      }
+
+      const res = await fetch(url);
+      if (res.status === 403 || res.status === 429) {
+        const resetSec = Number(res.headers.get("x-ratelimit-reset"));
+        const retryAfter = Number.isFinite(resetSec) && resetSec * 1000 > now
+          ? resetSec * 1000
+          : now + REFRESH_MS;
+        try {
+          localStorage.setItem(NOTICES_CACHE_KEY, JSON.stringify({
+            ts: cached ? cached.ts : 0,
+            retryAfter,
+            data: cachedData
+          }));
+        } catch {}
+        return { data: cachedData, rateLimited: true };
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const data = await res.json();
+      try {
+        localStorage.setItem(NOTICES_CACHE_KEY, JSON.stringify({ ts: now, retryAfter: 0, data }));
+      } catch {}
+      return { data, rateLimited: false };
+    }
+
     async function load() {
+      if (isLoading) return;
+      isLoading = true;
+
       const btn = el("refresh-btn");
       btn.disabled = true;
       btn.textContent = "Checking...";
 
       try {
-        const res = await fetch(`${SUMMARY_URL}?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(res.status);
-        renderServices(await res.json());
-      } catch {
-        const list = el("services");
-        list.textContent = "";
-        const msg = document.createElement("p");
-        msg.className = "empty";
-        msg.textContent = "Couldn't load summary.json yet. Run Uptime CI once, then hit Refresh.";
-        list.appendChild(msg);
-        setSummary("", "Waiting for data", "history/summary.json not found yet");
+        try {
+          const res = await fetch(`${SUMMARY_URL}?t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(res.status);
+          renderServices(await res.json());
+        } catch {
+          const list = el("services");
+          list.textContent = "";
+          const msg = document.createElement("p");
+          msg.className = "empty";
+          msg.textContent = "Couldn't load summary.json yet. Run Uptime CI once, then hit Refresh.";
+          list.appendChild(msg);
+          setSummary("", "Waiting for data", "history/summary.json not found yet");
+        }
+
+        try {
+          const result = await fetchNoticesCached(ISSUES_URL);
+          if (result.data) {
+            renderNotices(result.data);
+          } else if (result.rateLimited) {
+            const box = el("notices");
+            box.textContent = "";
+            const msg = document.createElement("p");
+            msg.className = "empty";
+            msg.textContent = "Notices temporarily unavailable (GitHub API rate limit).";
+            box.appendChild(msg);
+          }
+        } catch {}
+      } finally {
+        lastLoadAt = Date.now();
+        isLoading = false;
+        btn.disabled = false;
+        btn.textContent = "Refresh";
       }
-
-      try {
-        const res = await fetch(ISSUES_URL);
-        if (res.ok) renderNotices(await res.json());
-      } catch {}
-
-      btn.disabled = false;
-      btn.textContent = "Refresh";
     }
 
     el("refresh-btn").onclick = load;
     load();
-    setInterval(load, 60000);
+    setInterval(() => {
+      if (!document.hidden) load();
+    }, REFRESH_MS);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && Date.now() - lastLoadAt >= REFRESH_MS) load();
+    });
   </script>
 </body>
 </html>
