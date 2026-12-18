@@ -5,6 +5,12 @@ sites:
     url: https://evrydayimflxinit.duckdns.org/
   - name: Bannaner API
     url: https://evrydayimflxinit.duckdns.org/.well-known/fluxer
+  - name: Core Health
+    url: https://evrydayimflxinit.duckdns.org/_health
+  - name: Calls, Cameras & Screen Share
+    check: "tcp-ping"
+    url: evrydayimflxinit.duckdns.org
+    port: 7881
 status-website:
   baseUrl: /bannaner-status-page
   name: Bannaner Status
