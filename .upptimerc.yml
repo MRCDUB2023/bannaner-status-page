@@ -1,16 +1,10 @@
 owner: mrcdub2023
 repo: bannaner-status-page
-
 sites:
   - name: Bannaner Web
     url: https://evrydayimflxinit.duckdns.org/
   - name: Bannaner API
     url: https://evrydayimflxinit.duckdns.org/.well-known/fluxer
-- name: LiveKit TCP Fallback
-    check: "tcp-ping"
-    url: evrydayimflxinit.duckdns.org
-    port: 7881
-
 status-website:
   baseUrl: /bannaner-status-page
   name: Bannaner Status
