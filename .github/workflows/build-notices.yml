@@ -1,0 +1,36 @@
+name: Build Notices JSON
+
+on:
+  issues:
+    types: [opened, edited, deleted, closed, reopened, labeled, unlabeled]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+jobs:
+  build-notices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Export open issues to notices.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/issues?state=open&per_page=20" \
+            --jq 'map(select(.pull_request == null) | {number, title, html_url, state, created_at, updated_at, labels: (.labels | map(.name))})' \
+            > notices.json
+
+      - name: Commit notices.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add notices.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update notices.json"
+            git push
+          fi
