@@ -385,9 +385,8 @@
     const OWNER = "MRCDUB2023";
     const REPO = "bannaner-status-page";
     const SUMMARY_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/master/history/summary.json`;
-    const ISSUES_URL = `https://api.github.com/repos/${OWNER}/${REPO}/issues?state=open&per_page=10`;
+    const NOTICES_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/master/notices.json`;
     const REFRESH_MS = 300000; // 5 minutes
-    const NOTICES_CACHE_KEY = "bannaner_notices_cache_v1";
 
     let isLoading = false;
     let lastLoadAt = 0;
@@ -552,7 +551,7 @@
         }
 
         const isMaint = (issue.labels || []).some((l) =>
-          String(l.name || "").toLowerCase().includes("maintenance")
+          String(typeof l === "string" ? l : l?.name || "").toLowerCase().includes("maintenance")
         );
         const tag = document.createElement("span");
         tag.className = isMaint ? "notice-tag slow" : "notice-tag down";
@@ -570,46 +569,6 @@
 
         box.appendChild(item);
       }
-    }
-
-    async function fetchNoticesCached(url) {
-      let cached = null;
-      try {
-        cached = JSON.parse(localStorage.getItem(NOTICES_CACHE_KEY) || "null");
-      } catch {}
-
-      const now = Date.now();
-      const cachedData = cached && Array.isArray(cached.data) ? cached.data : null;
-
-      if (cached && cachedData && now - cached.ts < REFRESH_MS) {
-        return { data: cachedData, rateLimited: false };
-      }
-      if (cached && cached.retryAfter && now < cached.retryAfter) {
-        return { data: cachedData, rateLimited: true };
-      }
-
-      const res = await fetch(url);
-      if (res.status === 403 || res.status === 429) {
-        const resetSec = Number(res.headers.get("x-ratelimit-reset"));
-        const retryAfter = Number.isFinite(resetSec) && resetSec * 1000 > now
-          ? resetSec * 1000
-          : now + REFRESH_MS;
-        try {
-          localStorage.setItem(NOTICES_CACHE_KEY, JSON.stringify({
-            ts: cached ? cached.ts : 0,
-            retryAfter,
-            data: cachedData
-          }));
-        } catch {}
-        return { data: cachedData, rateLimited: true };
-      }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-      const data = await res.json();
-      try {
-        localStorage.setItem(NOTICES_CACHE_KEY, JSON.stringify({ ts: now, retryAfter: 0, data }));
-      } catch {}
-      return { data, rateLimited: false };
     }
 
     async function load() {
@@ -636,17 +595,8 @@
         }
 
         try {
-          const result = await fetchNoticesCached(ISSUES_URL);
-          if (result.data) {
-            renderNotices(result.data);
-          } else if (result.rateLimited) {
-            const box = el("notices");
-            box.textContent = "";
-            const msg = document.createElement("p");
-            msg.className = "empty";
-            msg.textContent = "Notices temporarily unavailable (GitHub API rate limit).";
-            box.appendChild(msg);
-          }
+          const res = await fetch(`${NOTICES_URL}?t=${Date.now()}`, { cache: "no-store" });
+          if (res.ok) renderNotices(await res.json());
         } catch {}
       } finally {
         lastLoadAt = Date.now();
