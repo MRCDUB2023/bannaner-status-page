@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bannaner Status</title>
+  <script>
+    // apply saved theme before paint so light mode doesn't flash dark
+    if (localStorage.getItem("theme") === "light") {
+      document.documentElement.dataset.theme = "light";
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0e1116;
+      --card: #161b22;
+      --card-hover: #1f252e;
+      --line: #2d333b;
+      --text: #e6edf3;
+      --dim: #8b949e;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --card-hover: #f0f2f5;
+      --line: #d0d7de;
+      --text: #1f2328;
+      --dim: #59636e;
+      --green: #16a34a;
+      --yellow: #d97706;
+      --red: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 16px 44px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--dim);
+      flex-shrink: 0;
+    }
+
+    .dot.ok { background: var(--green); }
+    .dot.warn { background: var(--yellow); }
+    .dot.down { background: var(--red); }
+
+    h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 12px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--card-hover); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .banner {
+      padding: 16px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      margin-bottom: 22px;
+    }
+
+    .banner.ok {
+      border-color: color-mix(in srgb, var(--green) 40%, transparent);
+      background: color-mix(in srgb, var(--green) 12%, transparent);
+    }
+
+    .banner.warn {
+      border-color: color-mix(in srgb, var(--yellow) 40%, transparent);
+      background: color-mix(in srgb, var(--yellow) 12%, transparent);
+    }
+
+    .banner.down {
+      border-color: color-mix(in srgb, var(--red) 40%, transparent);
+      background: color-mix(in srgb, var(--red) 12%, transparent);
+    }
+
+    .banner h2 {
+      margin: 0 0 2px;
+      font-size: 1.1rem;
+    }
+
+    .banner p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--dim);
+    }
+
+    h3 {
+      margin: 0 0 8px 2px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--dim);
+    }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .service, .notice {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .service:last-child, .notice:last-child { border-bottom: none; }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .service-name { font-weight: 600; }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 20px;
+      border: 1px solid transparent;
+    }
+
+    .tag.ok {
+      color: var(--green);
+      border-color: color-mix(in srgb, var(--green) 35%, transparent);
+      background: color-mix(in srgb, var(--green) 12%, transparent);
+    }
+
+    .tag.warn {
+      color: var(--yellow);
+      border-color: color-mix(in srgb, var(--yellow) 35%, transparent);
+      background: color-mix(in srgb, var(--yellow) 12%, transparent);
+    }
+
+    .tag.down {
+      color: var(--red);
+      border-color: color-mix(in srgb, var(--red) 35%, transparent);
+      background: color-mix(in srgb, var(--red) 12%, transparent);
+    }
+
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(30, 1fr);
+      gap: 3px;
+      margin: 10px 0 7px;
+    }
+
+    .bar {
+      height: 22px;
+      border-radius: 3px;
+      background: var(--green);
+    }
+
+    .bar.warn { background: var(--yellow); }
+    .bar.down { background: var(--red); }
+
+    .meta {
+      font-size: 0.79rem;
+      color: var(--dim);
+    }
+
+    .notice-link {
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .notice-link:hover { text-decoration: underline; }
+
+    .empty {
+      padding: 20px;
+      text-align: center;
+      color: var(--dim);
+      font-size: 0.9rem;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--dim);
+      padding-top: 6px;
+    }
+
+    footer a { color: var(--dim); text-decoration: none; }
+    footer a:hover { color: var(--text); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span id="dot" class="dot"></span>
+        <h1>Bannaner Status</h1>
+      </div>
+      <div class="controls">
+        <a class="btn" href="https://evrydayimflxinit.duckdns.org/" target="_blank" rel="noopener">Open Bannaner</a>
+        <button class="btn" id="refresh-btn" type="button">Refresh</button>
+        <button class="btn" id="theme-btn" type="button"></button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner">
+      <h2 id="banner-title">Checking services...</h2>
+      <p id="banner-sub">Loading latest status</p>
+    </div>
+
+    <div id="notices-wrap" hidden>
+      <h3>Notices</h3>
+      <div id="notices" class="box"></div>
+    </div>
+
+    <h3>Services</h3>
+    <div id="services" class="box">
+      <div class="empty">Loading services...</div>
+    </div>
+
+    <footer>
+      <span>Bannaner Staff</span>
+      <a href="https://github.com/MRCDUB2023/bannaner-status-page" target="_blank" rel="noopener">Status Repo</a>
+    </footer>
+  </div>
+
+  <script>
+    const OWNER = "MRCDUB2023";
+    const REPO = "bannaner-status-page";
+    const SUMMARY_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/master/history/summary.json`;
+    const ISSUES_URL = `https://api.github.com/repos/${OWNER}/${REPO}/issues?state=open&per_page=10`;
+
+    const $ = (id) => document.getElementById(id);
+    const root = document.documentElement;
+    const themeBtn = $("theme-btn");
+
+    function updateThemeLabel() {
+      themeBtn.textContent = root.dataset.theme === "light" ? "Dark mode" : "Light mode";
+    }
+
+    themeBtn.onclick = () => {
+      const next = root.dataset.theme === "light" ? "dark" : "light";
+      root.dataset.theme = next;
+      localStorage.setItem("theme", next);
+      updateThemeLabel();
+    };
+    updateThemeLabel();
+
+    function setBanner(state, title, sub) {
+      $("banner").className = state ? `banner ${state}` : "banner";
+      $("dot").className = state ? `dot ${state}` : "dot";
+      $("banner-title").textContent = title;
+      $("banner-sub").textContent = sub;
+    }
+
+    function buildBars(downMap = {}) {
+      const grid = document.createElement("div");
+      grid.className = "bars";
+      const now = new Date();
+
+      // upptime keys dailyMinutesDown by UTC YYYY-MM-DD
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i));
+        const key = d.toISOString().slice(0, 10);
+        const mins = Number(downMap[key] || 0);
+
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        if (mins >= 30) bar.classList.add("down");
+        else if (mins > 0) bar.classList.add("warn");
+
+        bar.title = mins > 0 ? `${key}: ${mins} min down` : `${key}: no downtime`;
+        grid.appendChild(bar);
+      }
+
+      return grid;
+    }
+
+    function drawServices(sites) {
+      const box = $("services");
+      box.textContent = "";
+
+      if (!Array.isArray(sites) || !sites.length) {
+        const msg = document.createElement("div");
+        msg.className = "empty";
+        msg.textContent = "No check data yet. Run Uptime CI in GitHub Actions first.";
+        box.appendChild(msg);
+        setBanner("", "Waiting for data", "No checks recorded yet");
+        return;
+      }
+
+      let down = 0;
+      let warn = 0;
+
+      for (const site of sites) {
+        const raw = String(site.status || "").toLowerCase();
+        const cls = raw === "up" ? "ok" : raw === "degraded" ? "warn" : "down";
+        const label = cls === "ok" ? "Operational" : cls === "warn" ? "Degraded" : "Down";
+
+        if (cls === "down") down++;
+        if (cls === "warn") warn++;
+
+        const row = document.createElement("div");
+        row.className = "service";
+
+        const top = document.createElement("div");
+        top.className = "row";
+
+        const name = document.createElement("span");
+        name.className = "service-name";
+        name.textContent = site.name || "Service";
+
+        const tag = document.createElement("span");
+        tag.className = `tag ${cls}`;
+        tag.textContent = label;
+
+        top.append(name, tag);
+
+        const foot = document.createElement("div");
+        foot.className = "row meta";
+
+        const range = document.createElement("span");
+        range.textContent = "30d ago → Today";
+
+        const stats = [];
+        const up = site.uptimeMonth || site.uptime || site.uptimeDay;
+        if (up) stats.push(String(up).endsWith("%") ? `${up} uptime` : `${up}% uptime`);
+
+        const ms = String(site.timeDay ?? site.time ?? "").trim();
+        if (ms && Number.parseFloat(ms) > 0) {
+          stats.push(/ms$/i.test(ms) ? ms : `${ms}ms`);
+        }
+
+        const right = document.createElement("span");
+        right.textContent = stats.join(" · ");
+
+        foot.append(range, right);
+        row.append(top, buildBars(site.dailyMinutesDown), foot);
+        box.appendChild(row);
+      }
+
+      const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      const sub = `Updated ${time} · auto-refreshes every 60s`;
+
+      if (down === sites.length) setBanner("down", "Major outage", `${down}/${sites.length} down · ${sub}`);
+      else if (down > 0) setBanner("down", "Partial outage", `${down} service${down > 1 ? "s" : ""} down · ${sub}`);
+      else if (warn > 0) setBanner("warn", "Degraded performance", `${warn} service${warn > 1 ? "s" : ""} degraded · ${sub}`);
+      else setBanner("ok", "All systems operational", sub);
+    }
+
+    function drawNotices(items) {
+      const wrap = $("notices-wrap");
+      const box = $("notices");
+      box.textContent = "";
+
+      // skip PRs since GitHub's issues endpoint returns both
+      const issues = Array.isArray(items) ? items.filter((i) => !i.pull_request) : [];
+      if (!issues.length) {
+        wrap.hidden = true;
+        return;
+      }
+
+      wrap.hidden = false;
+      for (const issue of issues) {
+        const card = document.createElement("div");
+        card.className = "notice";
+
+        const top = document.createElement("div");
+        top.className = "row";
+
+        const link = document.createElement("a");
+        link.className = "notice-link";
+        link.textContent = issue.title || "Notice";
+        if (issue.html_url?.startsWith("https://")) {
+          link.href = issue.html_url;
+          link.target = "_blank";
+          link.rel = "noopener";
+        }
+
+        const isMaint = (issue.labels || []).some((l) =>
+          String(l.name || "").toLowerCase().includes("maintenance")
+        );
+        const tag = document.createElement("span");
+        tag.className = isMaint ? "tag warn" : "tag down";
+        tag.textContent = isMaint ? "Maintenance" : "Incident";
+
+        top.append(link, tag);
+        card.appendChild(top);
+
+        if (issue.created_at) {
+          const date = document.createElement("div");
+          date.className = "meta";
+          date.textContent = `Posted ${new Date(issue.created_at).toLocaleString()}`;
+          card.appendChild(date);
+        }
+
+        box.appendChild(card);
+      }
+    }
+
+    async function refresh() {
+      const btn = $("refresh-btn");
+      btn.disabled = true;
+      btn.textContent = "Checking...";
+
+      try {
+        const res = await fetch(`${SUMMARY_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(res.status);
+        drawServices(await res.json());
+      } catch {
+        $("services").textContent = "";
+        const msg = document.createElement("div");
+        msg.className = "empty";
+        msg.textContent = "Couldn't load summary.json yet. Run Uptime CI once, then hit Refresh.";
+        $("services").appendChild(msg);
+        setBanner("", "Waiting for data", "history/summary.json isn't ready yet");
+      }
+
+      try {
+        const res = await fetch(ISSUES_URL);
+        if (res.ok) drawNotices(await res.json());
+      } catch {}
+
+      btn.disabled = false;
+      btn.textContent = "Refresh";
+    }
+
+    $("refresh-btn").onclick = refresh;
+    refresh();
+    setInterval(refresh, 60000);
+  </script>
+</body>
+</html>
